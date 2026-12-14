@@ -532,6 +532,14 @@ form.pay2 input[type=text],form.pay2 input[type=tel],form.pay2 textarea{font:16p
 .mm{all:unset;cursor:pointer;position:absolute;right:8px;top:50%;margin-top:-15px;width:30px;height:30px;border-radius:10px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font:700 16px Fredoka}
 .mm:focus-visible{outline:3px solid var(--teal)}
 .ask{background:var(--butter);border:2px dashed #f2c14e;border-radius:16px;padding:12px 14px;margin-bottom:10px}.ask p{margin:0 0 10px;font:500 15px Fredoka}.ask div{display:flex;gap:8px;flex-wrap:wrap}.ask .btn{padding:8px 14px;min-height:40px;font-size:14px}
+.billbox{margin:4px 0 14px}.billbox h4{font:600 17px Fredoka;margin:0 0 8px}
+.bill{background:#fffdf8;color:#4a2c40;border:2px dashed #e8c9d4;border-radius:18px;padding:16px 18px;font:15px/1.45 Nunito,sans-serif;box-shadow:0 6px 18px #c13f7814}
+.bh{text-align:center;margin-bottom:10px}.bh b{display:block;font:700 19px Fredoka;color:#c13f78}.bh span{font-size:13px;color:#7a5a6e}
+.br{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.br span:last-child{white-space:nowrap;font-weight:700}.br i{font-style:normal;color:#c13f78;font-size:12.5px}
+.br.bt{font:700 18px Fredoka;color:#c13f78}.bill hr{border:0;border-top:2px dashed #f1d6e0;margin:8px 0}.bd{font-size:14px;margin-top:6px}
+.mlink{color:var(--berry);font-weight:700;overflow-wrap:anywhere}
+.hw{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:10px}.hw li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hw .btn{min-width:150px;justify-content:center}.hw span{font:500 14px Fredoka;color:var(--soft);overflow-wrap:anywhere}.hw b{color:var(--berry)}
+.or{text-align:center;font:500 15px Fredoka;color:var(--soft);margin:16px 0 8px}
 .lnk{all:unset;cursor:pointer;color:var(--berry);font-weight:700;text-decoration:underline}
 </style>
 <style>
@@ -573,7 +581,8 @@ const EMAIL='avdhoot19@yahoo.co.in'; // the shop's Gmail address
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const subj=()=>'new order for Anaya\'s Kala and Curio ♡';
-const wa=t=>'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(EMAIL)+'&su='+encodeURIComponent(subj())+'&body='+encodeURIComponent(t);
+const isPhone=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&innerWidth<900);
+const wa=t=>'mailto:'+EMAIL+'?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(t);
 const fmt=n=>'INR '+n.toLocaleString('en-IN');
 const art=(a,l)=>a.startsWith('pic-')?`<div class="pic ${a}" role="img" aria-label="${esc(l)}"></div>`:`<svg viewBox="0 0 300 240" role="img" aria-label="${esc(l)}"><use href="#${a}"/></svg>`;
 const heart=(on)=>`<svg viewBox="0 0 40 40"><path d="M20 35C5 25 2 14 9 8c5-4 10-1 11 3 1-4 6-7 11-3 7 6 4 17-11 27Z" fill="${on?'#f25c78':'none'}" stroke="#f25c78" stroke-width="3"/></svg>`;
@@ -641,8 +650,12 @@ let pack='std',packNote='';try{pack=localStorage.getItem('nookPack')||'std'}catc
 const pk=()=>PK.find(x=>x.id===pack)||PK[0];
 const ship=s=>s>=999||s===0?0:79;
 const total=s=>s+ship(s)+pk().price;
+let orderNo='';const newNo=()=>'AKC-'+String(Math.floor(1000+Math.random()*9000));
+const today=()=>{const d=new Date();return d.getDate()+' '+d.toLocaleString('en-GB',{month:'long'})+' '+d.getFullYear()};
+const billHTML=()=>{const nt=(($('#cnote')||{}).value||'').trim(),s=sub(),row=(a,b,c)=>`<div class="br${c?' '+c:''}"><span>${a}</span><span>${b}</span></div>`;
+return `<div class="bill"><div class="bh"><b>Anaya's Kala and Curio</b><span>order ${orderNo} · ${today()}</span></div>${lines().map(l=>row(esc(l.name)+' × '+l.q+(l.p.was&&!cfg[l.k]?' <i>(first order offer)</i>':''),fmt(l.price*l.q))).join('')}<hr>${row('subtotal',fmt(s))}${row('packaging: '+pk().name+(pack==='custom'&&packNote?' ('+esc(packNote)+')':''),pk().price?fmt(pk().price):'free')}${row('shipping',ship(s)?fmt(ship(s)):'free')}${row('total',fmt(total(s)),'bt')}<hr><div class="bd"><b>deliver to</b><br>${esc(addrText()).replace(/\n/g,'<br>')}</div>${nt?`<div class="bd"><b>note</b><br>${esc(nt)}</div>`:''}<div class="bd"><b>payment</b> · cash on delivery</div></div>`};
 const orderText=()=>{const nt=($('#cnote')||{}).value||'';const s=sub();
-return "Hi! I'd like to order from Anaya's Kala and Curio ♡\n\n"+lines().map(l=>'• '+l.name+(l.p.was&&!cfg[l.k]?' (first order launch offer, was '+fmt(l.p.was)+')':'')+' x'+l.q+' = '+fmt(l.price*l.q)).join('\n')+'\n\nsubtotal: '+fmt(s)+'\npackaging: '+pk().name+(pk().price?' ('+fmt(pk().price)+')':' (free)')+(pack==='custom'&&packNote?'\npackaging idea: '+packNote:'')+'\nshipping: '+(ship(s)?fmt(ship(s)):'free')+'\ntotal: '+fmt(total(s))+'\n\n📦 deliver to:\n'+addrText()+(nt?'\n\nnote: '+nt:'')};
+return "Hi! I'd like to order from Anaya's Kala and Curio ♡\n\norder no: "+orderNo+"\ndate: "+today()+"\n\n"+lines().map(l=>'• '+l.name+(l.p.was&&!cfg[l.k]?' (first order launch offer, was '+fmt(l.p.was)+')':'')+' x'+l.q+' = '+fmt(l.price*l.q)).join('\n')+'\n\nsubtotal: '+fmt(s)+'\npackaging: '+pk().name+(pk().price?' ('+fmt(pk().price)+')':' (free)')+(pack==='custom'&&packNote?'\npackaging idea: '+packNote:'')+'\nshipping: '+(ship(s)?fmt(ship(s)):'free')+'\ntotal: '+fmt(total(s))+'\npayment: cash on delivery'+'\n\n📦 deliver to:\n'+addrText()+(nt?'\n\nnote: '+nt:'')};
 const what=()=>{const it=lines().map(l=>l.q>1?l.q+' '+l.pl:l.sn);
 if(it.length>3)return it.slice(0,2).join(', ')+' & more goodies';return it.length>1?it.slice(0,-1).join(', ')+' & '+it[it.length-1]:it[0]||'treasures'};
 const views={
@@ -664,12 +677,12 @@ return[A?'pick your animal magnets ✿':'pick your size ✿',
 ${A?`<div class="bsec"><h4>1. tap the magnets you want <small>tap again to add more</small></h4>${ask}<div class="opts">${ANIM.map(([a,e])=>tile(a,e+' '+a)).join('')}<p class="note pk8" style="margin:2px 4px">pick up to 7 different animals · want all 8? choose the whole pack 🎁</p>${tile('pack','🎁 whole pack (all 8)','pk8')}</div></div>`:''}
 <div class="bsec"><h4>${A?2:1}. pick your size</h4><div class="opts">${Object.entries(MS).map(([k,[l,pr]])=>`<button class="opt" data-mset="size" data-v="${k}" aria-pressed="${m.size===k}"><span>${l}</span><i>${fmt(pr)}${A?' each':''}</i></button>`).join('')}</div>${A&&m.pack?'<p class="note" style="margin:6px 4px 0">a whole pack = 8 magnets</p>':''}</div>`,
 `<button class="btn alt" data-bback>← back</button><span class="bp">${A?n+' magnet'+(n===1?'':'s')+' · ':''}<b>${fmt(mprice(m))}</b></span><button class="btn" data-madd>add to cart ♡</button>`]},
-cart:()=>{const L=lines();if(!L.length)return['your cart','<div class="empty"><p>your cart is empty for now.</p></div>','<span></span><button class="btn" data-open="order">start shopping</button>'];const s=sub();return['your cart',L.map(lineHTML).join('')+`<h4 class="pkh">choose your packaging 🎀</h4><div class="pks" role="radiogroup" aria-label="Packaging">${PK.map(x=>`<button class="pk" role="radio" aria-checked="${pack===x.id}" data-pack="${x.id}"><svg viewBox="0 0 40 40" aria-hidden="true">${x.ic}</svg><span><b>${x.name}</b><small>${x.desc}</small></span><i>${x.price?fmt(x.price):'free'}</i></button>`).join('')}</div>${pack==='custom'?`<label class="pkn">your packaging idea<input type="text" id="pnote" placeholder="e.g. pastel box with a bow and a mini card" value="${esc(packNote)}"></label>`:''}
+cart:()=>{const L=lines();if(!L.length)return['your cart','<div class="empty"><p>your cart is empty for now.</p></div>','<span></span><button class="btn" data-shop>start shopping</button>'];const s=sub();return['your cart',L.map(lineHTML).join('')+`<h4 class="pkh">choose your packaging 🎀</h4><div class="pks" role="radiogroup" aria-label="Packaging">${PK.map(x=>`<button class="pk" role="radio" aria-checked="${pack===x.id}" data-pack="${x.id}"><svg viewBox="0 0 40 40" aria-hidden="true">${x.ic}</svg><span><b>${x.name}</b><small>${x.desc}</small></span><i>${x.price?fmt(x.price):'free'}</i></button>`).join('')}</div>${pack==='custom'?`<label class="pkn">your packaging idea<input type="text" id="pnote" placeholder="e.g. pastel box with a bow and a mini card" value="${esc(packNote)}"></label>`:''}
 <h4 class="pkh">where should your goodies go? 🏡</h4><div class="adr">${AF.map(([k,l,ac,t])=>`<label class="${k==='l1'||k==='l2'?'w':''}">${l}<input id="ad-${k}" data-ad="${k}" type="${t}" autocomplete="${ac}"${k==='p'?' inputmode="tel" maxlength="14"':''}${k==='z'?' inputmode="numeric" maxlength="6"':''} value="${esc(addr[k])}"></label>`).join('')}</div>
 <div class="tot"><div><span>subtotal</span><span>${fmt(s)}</span></div><div><span>packaging</span><span>${pk().price?fmt(pk().price):'free'}</span></div><div><span>shipping</span><span>${ship(s)?fmt(ship(s)):'free'}</span></div><div class="g"><span>total</span><span>${fmt(total(s))}</span></div></div>`,`<button class="btn alt" data-open="order">add more</button><button class="btn" data-open="pay">proceed to pay →</button>`]},
 pay:()=>{const s=sub();if(!s||!addrOk())return views.cart();const n=count();const cl='<g fill="#fff"><circle cx="25" cy="24" r="14"/><circle cx="45" cy="16" r="16"/><circle cx="64" cy="25" r="12"/><rect x="12" y="24" width="64" height="14" rx="7"/></g>';return['almost yours ♡',`<div class="sum"><span>${n} goodie${n===1?'':'s'} · ${esc(what())}</span><b>${fmt(total(s))}</b></div><p class="note" style="margin:6px 4px 0">packaging: ${pk().name}${pk().price?' · '+fmt(pk().price):' · free'} · delivering to ${esc(addr.n.trim())}, ${esc(addr.c.trim())} <button type="button" class="lnk" data-open="cart">edit</button></p>
 <form class="pay2" style="margin:14px 0" onsubmit="return false"><label>a note for the artist (gift message, anything else…)<input type="text" id="cnote"></label></form>
-<div class="to"><span>💌 your order goes to</span><b>${EMAIL}</b><button type="button" data-copy>copy</button></div>
+<div class="to"><span>💌 your order goes to</span><a class="mlink" href="${wa(orderText())}">${EMAIL}</a></div>
 <div class="sky">
 <svg class="drift" style="top:14px;animation-duration:38s" width="90" height="40" viewBox="0 0 90 40" aria-hidden="true">${cl}</svg>
 <svg class="drift" style="top:58%;animation-duration:30s;animation-delay:-14s" width="70" height="32" viewBox="0 0 90 40" aria-hidden="true">${cl}</svg>
@@ -683,19 +696,22 @@ pay:()=>{const s=sub();if(!s||!addrOk())return views.cart();const n=count();cons
 <use href="#s-spark" x="352" y="40" width="30" height="30"/><use href="#s-spark" x="18" y="236" width="22" height="22"/>
 </svg>
 <div class="ct"><b>psst… a pookie has great taste ✨</b><span>tap the star to let the artist make your ${esc(what())} ♡</span></div></div>
-<a class="bigstar" id="send" href="${wa(orderText())}" target="_blank" rel="noopener" aria-label="Send your order to the artist on Gmail"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#s-star"/></svg><span class="gb"><svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><rect x="1" y="1" width="26" height="20" rx="3" fill="#fff"/><path d="M1 4.5V19a2 2 0 0 0 2 2h4V9.5L1 4.5Z" fill="#4285f4"/><path d="M27 4.5V19a2 2 0 0 1-2 2h-4V9.5l6-5Z" fill="#34a853"/><path d="M1 4.5 7 9.5V5L4 2.6C2.8 1.7 1 2.6 1 4.1Z" fill="#c5221f"/><path d="M27 4.5l-6 5V5l3-2.4c1.2-.9 3 0 3 1.5Z" fill="#fbbc04"/><path d="M7 5v4.5l7 5.5 7-5.5V5l-7 5.5Z" fill="#ea4335"/></svg></span></a>
-<span class="tap">opens Gmail with your order typed in · pay in cash when your order arrives</span>
+<a class="bigstar" id="send" href="${wa(orderText())}" target="_blank" rel="noopener" aria-label="Open your email app with the order filled in"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#s-star"/></svg><span class="gb"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="4" fill="#ffd6e5" stroke="#c13f78" stroke-width="1.6"/><path d="M2.5 3.5 13 11.5l10.5-8" fill="none" stroke="#c13f78" stroke-width="1.8" stroke-linejoin="round"/></svg></span></a>
+<span class="tap">tap the star or the email above · your email app opens with your order already typed in · pay in cash when your order arrives</span>
 </div>`,`<button class="btn alt" data-open="cart">← back to cart</button><span class="price">${fmt(total(s))}</span>`]},
-done:()=>['almost done!',`<div class="done"><svg width="90" height="90" viewBox="0 0 64 64"><use href="#s-heart"/></svg><div class="big">thank you!</div><p>your order email is waiting in Gmail. <b>don't forget to hit send!</b><br>once we reply to confirm it, your piece should be ready in about <b>${lastTime}</b>, then 3 to 7 days to reach you.</p><p class="note">Gmail didn't open? email your order to ${EMAIL} ♡</p></div>`,`<span></span><button class="btn" data-close>back to the shop</button>`]};
-let lastTime='';
-const draw=()=>{const [t,b,f]=views[view]();$('#pt').textContent=t;$('#pbody').innerHTML=b;$('#pfoot').innerHTML=f};
+done:()=>['almost done!',`<div class="done"><svg width="90" height="90" viewBox="0 0 64 64"><use href="#s-heart"/></svg><div class="big">thank you!</div><p>your order email is ready in your email app. <b>don't forget to hit send!</b><br>we'll reply to confirm order <b>${lastNo}</b>. after that, your piece should be ready in about <b>${lastTime}</b>, then 3 to 7 days to reach you.</p><p class="note">email app didn't open? email your order to ${EMAIL} ♡</p></div>`,`<span></span><button class="btn" data-close>back to the shop</button>`]};
+let lastTime='',lastNo='';
+const draw=()=>{if(view==='pay'&&!orderNo)orderNo=newNo();const [t,b,f]=views[view]();$('#pt').textContent=t;$('#pbody').innerHTML=b;$('#pfoot').innerHTML=f};
+const copyText=(t,msg)=>{const ok=()=>toast(msg),fb=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let done=false;try{done=document.execCommand('copy')}catch(x){}a.remove();done?ok():toast('could not copy, please copy it by hand ♡')};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}};
+const finish=()=>{const ids=lines().map(x=>x.p.id);const f=order.find(o=>ids.includes(o));lastTime=f?P.find(p=>p.id===f).time:'a few days';lastNo=orderNo;
+setTimeout(()=>{cart={};cfg={};pack='std';packNote='';orderNo='';addr={n:'',p:'',l1:'',l2:'',c:'',s:'',z:''};try{localStorage.setItem('nookPack','std')}catch(x){}updC();view='done';draw()},400)};
 const isOpen=()=>$('#ov').classList.contains('on');
 const open=v=>{view=v;draw();$('#pbody').scrollTop=0;if(!isOpen()){$('#ov').classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>$('.x').focus(),50)}};
 const close=()=>{$('#ov').classList.remove('on');document.body.style.overflow=''};
 const order=['peacock','shadow','glass','bkset','bracelet','animals','sroll','croll','bcake'];
 const checkAddr=()=>{let first=null;AF.forEach(([k])=>{const i=$('#ad-'+k);const ok=okField(k);if(i)i.setAttribute('aria-invalid',ok?'false':'true');if(!ok&&!first)first=i});if(first){first.focus();first.scrollIntoView({block:'center',behavior:'smooth'});toast(addr.p&&!okField('p')?'please check the phone number ♡':addr.z&&!okField('z')?'PIN code should be 6 digits ♡':'please fill in your address ♡')}return !first};
 document.addEventListener('click',e=>{
-const t=e.target.closest('[data-mtap],[data-mdec],[data-mask],[data-mag],[data-mset],[data-madd],[data-bead],[data-build],[data-bset],[data-badd],[data-bback],[data-sl],[data-pack],[data-copy],[data-add],[data-inc],[data-dec],[data-open],[data-close],[data-cat],[data-chip]');if(!t)return;
+const t=e.target.closest('[data-shop],[data-copybill],[data-sent],[data-mtap],[data-mdec],[data-mask],[data-mag],[data-mset],[data-madd],[data-bead],[data-build],[data-bset],[data-badd],[data-bback],[data-sl],[data-pack],[data-copy],[data-add],[data-inc],[data-dec],[data-open],[data-close],[data-cat],[data-chip]');if(!t)return;
 const d=t.dataset;
 if(d.mag){bdBack=isOpen()?view:null;mg={pid:d.mag,sel:{},pack:0,size:'s',ask:null};open('mag')}
 else if(d.mtap){const v=d.mtap;mg.ask=null;
@@ -720,7 +736,10 @@ const key='b:'+JSON.stringify([bd.pid,bd.color,[...bd.beads].sort().join('+'),bd
 cfg[key]={pid:bd.pid,name:bname(bd),sn:bshort(bd),pl:bshort(bd)+(bd.pid==='bracelet'?'s':' sets'),price:bprice(bd)};cart[key]=(cart[key]||0)+1;updC();toast(bshort(bd)+' added to cart ♡');bdBack?open(bdBack):close()}
 else if(d.sl){go(hi+Number(d.sl))}
 else if(d.pack){pack=d.pack;try{localStorage.setItem('nookPack',pack)}catch(x){}const y=$('#pbody').scrollTop;draw();$('#pbody').scrollTop=y;if(pack==='custom')setTimeout(()=>{const i=$('#pnote');if(i)i.focus()},30)}
-else if('copy' in d){try{navigator.clipboard.writeText(EMAIL).then(()=>toast('email copied ♡'),()=>toast(EMAIL))}catch(x){toast(EMAIL)}}
+else if('copy' in d){copyText(EMAIL,'email copied ♡ paste it in the "to" box')}
+else if('copybill' in d){copyText(orderText(),'bill copied ♡ now paste it in your email')}
+else if('sent' in d){finish()}
+else if('shop' in d){close();filt='all';renderP();$('#products').scrollIntoView({behavior:'smooth'})}
 else if(d.add){cart[d.add]=(cart[d.add]||0)+1;updC();toast(P.find(p=>p.id===d.add).name+' added to cart ♡')}
 else if(d.inc){cart[d.inc]=(cart[d.inc]||0)+1;updC();const y=$('#pbody').scrollTop;draw();$('#pbody').scrollTop=y}
 else if(d.dec){if(cart[d.dec]){cart[d.dec]--;if(!cart[d.dec]){delete cart[d.dec];delete cfg[d.dec]}}updC();const y=$('#pbody').scrollTop;draw();$('#pbody').scrollTop=y}
@@ -734,10 +753,8 @@ if(t.id==='pnote')packNote=t.value;
 if(t.dataset&&t.dataset.ad){addr[t.dataset.ad]=t.value;if(okField(t.dataset.ad))t.setAttribute('aria-invalid','false')}
 if(t.id==='btext'){bd.text=t.value;const n=nl(bd.text),ex=Math.max(0,n-7);$('#bcount').textContent=`${n} letter${n===1?'':'s'} · up to 7 included${ex?` · +${fmt(ex*5)} for ${ex} extra`:', then +INR 5 per extra letter'}`;$('#bprice').textContent=fmt(bprice(bd))}
 if(t.id==='bcnote')bd.cnote=t.value;
-if(t.id==='cnote'){const l=$('#send');if(l)l.href=wa(orderText())}});
-document.addEventListener('click',e=>{const l=e.target.closest('#send');if(!l)return;l.href=wa(orderText());
-const ids=lines().map(x=>x.p.id);const f=order.find(o=>ids.includes(o));lastTime=f?P.find(p=>p.id===f).time:'a few days';
-setTimeout(()=>{cart={};cfg={};pack='std';packNote='';addr={n:'',p:'',l1:'',l2:'',c:'',s:'',z:''};try{localStorage.setItem('nookPack','std')}catch(x){}updC();view='done';draw()},400)});
+if(t.id==='cnote'){const h=wa(orderText());document.querySelectorAll('#send,.mlink').forEach(l=>l.href=h)}});
+document.addEventListener('click',e=>{const l=e.target.closest('#send,.mlink');if(!l)return;l.href=wa(orderText());finish()});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())close()});
 updC();
